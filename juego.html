@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KRAZY KWIZZ! - ELITE SCORING</title>
+    
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    
+    <script src="js/television.js"></script>
+    <script src="js/geografia.js"></script>
+    <script src="js/ciencia.js"></script>
+    <script src="js/cine.js"></script>
+    <script src="js/literatura.js"></script>
+    <script src="js/arte.js"></script>
+    <script src="js/naturaleza.js"></script>
+    <script src="js/miscelanea.js"></script>
+    <script src="js/deportes.js"></script>
+    <script src="js/marcasylogos.js"></script>
+
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            background-color: #1a1a2e; color: white;
+            font-family: 'Segoe UI', sans-serif; margin: 0; height: 100vh;
+            display: flex; justify-content: center; align-items: center; overflow: hidden;
+        }
+        .main-card {
+            width: 95vw; max-width: 1000px; height: 90vh;
+            background: #16213e; border-radius: 30px; padding: 20px;
+            display: flex; flex-direction: column; position: relative;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.6); border: 1px solid #0f3460;
+        }
+        .hidden { display: none !important; }
+        .main-title { font-size: 2.8rem; color: #f50057; text-shadow: 3px 3px #ffeb3b; text-align: center; font-weight: 900; margin: 0 0 20px 0; }
+        
+        .top-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+        .config-section { background: #0f3460; padding: 15px; border-radius: 20px; }
+        h2 { margin: 0; color: #4ecca3; font-size: 1.1rem; text-transform: uppercase; }
+        .button-group { display: flex; justify-content: center; gap: 10px; margin-top: 10px; }
+        
+        .categories-area { flex: 1; background: #0f3460; padding: 15px; border-radius: 20px; display: flex; flex-direction: column; overflow: hidden; }
+        .category-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 10px; overflow-y: auto; padding-bottom: 10px; }
+        
+        button { border: none; border-radius: 10px; cursor: pointer; font-weight: bold; background-color: #1a1a2e; color: white; transition: 0.2s; padding: 10px; }
+        button.active { background-color: #4ecca3 !important; color: #1a1a2e !important; }
+        
+        .btn-start { background-color: #f50057; color: white; font-size: 1.5rem; padding: 15px 0; width: 100%; max-width: 500px; border-radius: 50px; text-transform: uppercase; font-weight: 900; margin: 20px auto 0; display: block; text-align: center; border: none; cursor: pointer;}
+        .btn-start:disabled { background-color: #444; opacity: 0.6; cursor: not-allowed; }
+
+        .game-header { display: flex; justify-content: space-between; align-items: center; color: #4ecca3; font-weight: bold; margin-bottom: 10px; }
+        #game-content-area { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; }
+        .question-text { font-size: 1.8rem; text-align: center; margin-bottom: 25px; max-width: 850px; min-height: 80px; display: flex; align-items: center; justify-content: center; }
+        
+        .powers-container { display: flex; gap: 20px; margin-bottom: 20px; }
+        .btn-power { background: #1a1a2e; border: 2px solid #ffeb3b; color: #ffeb3b; padding: 12px 25px; border-radius: 15px; font-size: 1rem; transition: 0.3s; }
+        .btn-power:disabled { opacity: 0.2; cursor: not-allowed; border-color: #444; color: #444; }
+        .power-used { border-color: #f50057 !important; color: #f50057 !important; text-decoration: line-through; opacity: 0.5 !important; }
+        
+        .available-now { animation: pulse 1s infinite; border-color: #4ecca3 !important; color: #4ecca3 !important; background: #16213e !important; }
+        @keyframes pulse { 0% { transform: scale(1.1); box-shadow: 0 0 20px #4ecca3; } 100% { transform: scale(1); } }
+
+        .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; width: 100%; max-width: 800px; }
+        .btn-option { padding: 25px; font-size: 1.2rem; background: #0f3460; border-radius: 15px; border: 2px solid transparent; color: white; cursor: pointer; }
+        .correct-ans { background-color: #2ecc71 !important; border-color: #27ae60 !important; }
+        .wrong-ans { background-color: #e74c3c !important; border-color: #c0392b !important; }
+        .invisible-opt { opacity: 0.1; pointer-events: none; }
+        
+        .reveal-box { width: 100%; max-width: 600px; height: 180px; background: #1a1a2e; border: 3px dashed #4ecca3; border-radius: 20px; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 1.5rem; color: #4ecca3; }
+        .continue-hint { margin-top: 20px; font-size: 1.1rem; color: #ffeb3b; font-weight: bold; opacity: 0; transition: opacity 0.3s; pointer-events: none; }
+
+        .rank-container { width: 100%; max-width: 850px; margin: 0 auto; flex: 1; overflow-y: auto; }
+        .rank-header { display: grid; grid-template-columns: 50px 150px 1fr 100px; padding: 10px; font-weight: bold; color: #4ecca3; border-bottom: 2px solid #0f3460; text-align: center; }
+        .rank-item { display: grid; grid-template-columns: 50px 150px 1fr 100px; background: #0f3460; padding: 12px; margin: 5px 0; border-radius: 10px; align-items: center; text-align: center; }
+        .rank-info-pill { font-size: 0.8rem; color: #ffeb3b; opacity: 0.9; }
+    </style>
+</head>
+<body>
+
+    <div class="main-card" id="config-screen">
+        <h1 class="main-title">KRAZY KWIZZ!</h1>
+        <div class="top-row">
+            <section class="config-section">
+                <h2>Dificultad</h2>
+                <div class="button-group">
+                    <button class="btn-toggle" data-val="facil">Fácil</button>
+                    <button class="btn-toggle" data-val="medio">Medio</button>
+                    <button class="btn-toggle" data-val="dificil">Difícil</button>
+                </div>
+            </section>
+            <section class="config-section">
+                <h2>Preguntas</h2>
+                <div class="button-group">
+                    <button class="btn-radio" data-val="5">5</button>
+                    <button class="btn-radio" data-val="10">10</button>
+                    <button class="btn-radio" data-val="20">20</button>
+                </div>
+            </section>
+        </div>
+        <section class="categories-area">
+            <h2>Categorías</h2>
+            <div class="category-grid">
+                <button class="cat-btn" data-val="television">Televisión</button>
+                <button class="cat-btn" data-val="geografia">Geografía</button>
+                <button class="cat-btn" data-val="ciencia">Ciencia</button>
+                <button class="cat-btn" data-val="cine">Cine</button>
+                <button class="cat-btn" data-val="literatura">Literatura</button>
+                <button class="cat-btn" data-val="arte">Arte</button>
+                <button class="cat-btn" data-val="naturaleza">Naturaleza</button>
+                <button class="cat-btn" data-val="miscelanea">Miscelanea</button>
+                <button class="cat-btn" data-val="deportes">Deportes</button>
+                <button class="cat-btn" data-val="marcasylogos">Marcas y Logos</button>
+            </div>
+        </section>
+        <button id="start-btn" class="btn-start" disabled>PREGÚNTAME</button>
+        <button id="rank-btn" class="btn-start" style="background:#4ecca3;color:#1a1a2e;max-width:500px;margin-top:10px;">🏆 RANKING</button>
+    </div>
+
+    <div class="main-card hidden" id="game-screen">
+        <div class="game-header">
+            <span id="game-info">INFO</span>
+            <span id="game-progress">Pregunta 1/X</span>
+            <span id="game-score">Puntos: 0</span>
+        </div>
+        <div id="game-content-area">
+            <div class="powers-container">
+                <button id="pow-50" class="btn-power" onclick="use5050()" disabled>⚡ 50/50</button>
+                <button id="pow-retry" class="btn-power" onclick="useRetry()" disabled>🔄 REINTENTO</button>
+            </div>
+            <div class="question-text" id="question-text"></div>
+            <div id="reveal-area" class="reveal-box">MOSTRAR OPCIONES</div>
+            <div class="options-grid hidden" id="options-grid"></div>
+            <div id="continue-hint" class="continue-hint">HAZ CLIC PARA CONTINUAR →</div>
+        </div>
+    </div>
+
+    <div class="main-card hidden" id="result-screen" style="text-align:center; justify-content:center; align-items:center;">
+        <h1 class="main-title">¡FIN DEL JUEGO!</h1>
+        <div style="font-size: 2rem;">PUNTUACIÓN FINAL</div>
+        <div id="final-score" style="font-size: 6rem; color: #4ecca3; font-weight: 900;">0</div>
+        <div id="new-record-area" class="hidden" style="margin-top:10px;">
+            <div style="color:#ffeb3b; font-weight:900;">¡TOP 10 LOGRADO!</div>
+            <input id="player-name" maxlength="8" placeholder="TU NOMBRE" style="font-size:1.3rem; padding:10px; border-radius:10px; margin:10px; text-align:center; text-transform:uppercase; border: none;"/>
+            <button id="save-score" class="btn-start" style="max-width:300px; margin: 5px auto;">GUARDAR</button>
+        </div>
+        <button id="back-home-btn" class="btn-start">VOLVER AL INICIO</button>
+    </div>
+
+    <div class="main-card hidden" id="rank-screen" style="text-align:center;">
+        <h1 class="main-title">TOP 10 MEJORES</h1>
+        <div class="rank-container">
+            <div class="rank-header">
+                <span>#</span><span>JUGADOR</span><span>CONFIGURACIÓN</span><span>PUNTOS</span>
+            </div>
+            <div id="rank-table"></div>
+        </div>
+        <button id="rank-back-btn" class="btn-start" style="max-width:300px; margin-top:20px;">VOLVER AL MENÚ</button>
+    </div>
+
+    <script>
+        // --- FUNCION DE SONIDO AZAR ---
+        function playSfx(tipo) {
+            let num, fileName;
+            if(tipo === 'right') {
+                num = Math.floor(Math.random() * 10) + 1;
+                fileName = `right_${num < 10 ? '0' + num : num}.mp3`;
+            } else {
+                num = Math.floor(Math.random() * 8) + 1;
+                fileName = `wrong_${num < 10 ? '0' + num : num}.mp3`;
+            }
+            new Audio(`sounds/${fileName}`).play().catch(() => {});
+        }
+
+        let selDif = [], selCat = [], selCant = null;
+        let seleccion = [], current = 0, score = 0;
+        let puedeAvanzar = false, retryActiveThisTurn = false;
+        let power50UsedGlobal = false, powerRetryUsedGlobal = false;
+        let lastWrongButton = null;
+        let gameSummary = ""; 
+
+        const RANK_KEY = "krazy_kwizz_top10_v2";
+
+        const updateStart = () => { document.getElementById('start-btn').disabled = !(selDif.length > 0 && selCat.length > 0 && selCant); };
+        
+        document.querySelectorAll('.btn-toggle').forEach(b => b.onclick = () => {
+            const v = b.dataset.val; if(selDif.includes(v)) selDif = selDif.filter(x => x !== v); else selDif.push(v);
+            b.classList.toggle('active'); updateStart();
+        });
+        document.querySelectorAll('.btn-radio').forEach(b => b.onclick = () => {
+            document.querySelectorAll('.btn-radio').forEach(x => x.classList.remove('active'));
+            selCant = b.dataset.val; b.classList.add('active'); updateStart();
+        });
+        document.querySelectorAll('.cat-btn').forEach(b => b.onclick = () => {
+            const v = b.dataset.val; if(selCat.includes(v)) selCat = selCat.filter(x => x !== v); else selCat.push(v);
+            b.classList.toggle('active'); updateStart();
+        });
+
+        document.getElementById('start-btn').onclick = () => {
+            const banco = window.bancoPreguntasJS || {}; let pool = [];
+            selCat.forEach(c => selDif.forEach(d => { if(banco[c] && banco[c][d]) pool = pool.concat(banco[c][d].map(p => ({...p, mCat: c, mDif: d}))); }));
+            seleccion = pool.sort(() => Math.random() - 0.5).slice(0, parseInt(selCant));
+            const catsShort = selCat.map(c => c.substring(0,3).toUpperCase()).join(", ");
+            gameSummary = `${catsShort} | ${selDif.join("/")} | ${selCant}Q`;
+            current = 0; score = 0;
+            power50UsedGlobal = false; powerRetryUsedGlobal = false;
+            document.getElementById('game-score').innerText = `Puntos: 0`;
+            showScreen("game-screen");
+            nextQ();
+        };
+
+        function nextQ() {
+            puedeAvanzar = false; retryActiveThisTurn = false; lastWrongButton = null;
+            document.getElementById('continue-hint').style.opacity = '0';
+            document.getElementById('pow-50').disabled = true;
+            document.getElementById('pow-retry').disabled = true;
+            document.getElementById('pow-retry').classList.remove('available-now');
+            
+            const grid = document.getElementById('options-grid');
+            grid.innerHTML = ''; grid.classList.add('hidden');
+            document.getElementById('reveal-area').classList.remove('hidden');
+            
+            const p = seleccion[current];
+            document.getElementById('game-info').innerText = `${p.mCat.toUpperCase()} | ${p.mDif.toUpperCase()}`;
+            document.getElementById('game-progress').innerText = `Pregunta ${current + 1} de ${seleccion.length}`;
+            document.getElementById('question-text').innerText = p.pregunta;
+
+            let ptsAcierto = p.mDif === "medio" ? 120 : (p.mDif === "dificil" ? 150 : 100);
+
+            [...p.opciones].sort(() => Math.random() - 0.5).forEach(opt => {
+                const b = document.createElement('button');
+                b.className = 'btn-option'; b.innerText = opt;
+                b.onclick = (e) => {
+                    if(puedeAvanzar || retryActiveThisTurn) return; 
+                    e.stopPropagation();
+                    document.getElementById('pow-50').disabled = true;
+
+                    if(opt === p.correcta) {
+                        playSfx('right'); // SONIDO ACIERTO AZAR
+                        b.classList.add('correct-ans'); 
+                        score += ptsAcierto;
+                        finalizarPregunta();
+                    } else {
+                        playSfx('wrong'); // SONIDO ERROR AZAR
+                        b.classList.add('wrong-ans');
+                        score = Math.max(0, score - 50);
+                        
+                        if(!powerRetryUsedGlobal) {
+                            lastWrongButton = b;
+                            retryActiveThisTurn = true;
+                            document.getElementById('pow-retry').disabled = false;
+                            document.getElementById('pow-retry').classList.add('available-now');
+                            activarBotonContinuar();
+                        } else {
+                            const correcta = Array.from(grid.querySelectorAll('button')).find(x => x.innerText === p.correcta);
+                            if(correcta) correcta.classList.add('correct-ans');
+                            finalizarPregunta();
+                        }
+                    }
+                    document.getElementById('game-score').innerText = `Puntos: ${score}`;
+                };
+                grid.appendChild(b);
+            });
+        }
+
+        function activarBotonContinuar() {
+            setTimeout(() => { puedeAvanzar = true; document.getElementById('continue-hint').style.opacity = '1'; }, 600);
+        }
+
+        function finalizarPregunta() {
+            document.querySelectorAll('.btn-option').forEach(btn => btn.disabled = true);
+            document.getElementById('pow-50').disabled = true;
+            document.getElementById('pow-retry').disabled = true;
+            document.getElementById('pow-retry').classList.remove('available-now');
+            setTimeout(() => { puedeAvanzar = true; document.getElementById('continue-hint').style.opacity = '1'; }, 400);
+        }
+
+        function use5050() {
+            if(power50UsedGlobal || retryActiveThisTurn) return;
+            const p = seleccion[current];
+            const botones = Array.from(document.querySelectorAll('.btn-option'));
+            botones.filter(b => b.innerText !== p.correcta).sort(() => Math.random() - 0.5).slice(0, 2).forEach(b => b.classList.add('invisible-opt'));
+            power50UsedGlobal = true;
+            document.getElementById('pow-50').classList.add('power-used');
+            document.getElementById('pow-50').disabled = true;
+        }
+
+        function useRetry() {
+            if(powerRetryUsedGlobal || !lastWrongButton) return;
+            retryActiveThisTurn = false; 
+            puedeAvanzar = false;
+            document.getElementById('continue-hint').style.opacity = '0';
+            lastWrongButton.classList.remove('wrong-ans');
+            lastWrongButton.disabled = true; 
+            lastWrongButton.style.opacity = "0.2";
+            powerRetryUsedGlobal = true;
+            document.getElementById('pow-retry').classList.add('power-used');
+            document.getElementById('pow-retry').classList.remove('available-now');
+            document.getElementById('pow-retry').disabled = true;
+            lastWrongButton = null;
+        }
+
+        document.getElementById('reveal-area').onclick = function(e) {
+            e.stopPropagation(); this.classList.add('hidden');
+            document.getElementById('options-grid').classList.remove('hidden');
+            if(!power50UsedGlobal) document.getElementById('pow-50').disabled = false;
+        };
+
+        document.getElementById('game-screen').onclick = () => {
+            if(puedeAvanzar) {
+                current++;
+                if(current < seleccion.length) nextQ(); 
+                else { showScreen("result-screen"); onGameOver(); }
+            }
+        };
+
+        function showScreen(id) { ["config-screen","game-screen","result-screen","rank-screen"].forEach(s => document.getElementById(s).classList.toggle("hidden", s !== id)); }
+        
+        function forceBackToHome() {
+            selDif = []; selCat = []; selCant = null; seleccion = [];
+            document.querySelectorAll('.btn-toggle, .btn-radio, .cat-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById('start-btn').disabled = true;
+            document.getElementById('pow-50').classList.remove('power-used');
+            document.getElementById('pow-retry').classList.remove('power-used');
+            document.getElementById('pow-50').disabled = true;
+            document.getElementById('pow-retry').disabled = true;
+            document.getElementById("player-name").value = "";
+            document.getElementById("new-record-area").classList.add("hidden");
+            showScreen("config-screen");
+        }
+
+        document.getElementById("back-home-btn").onclick = forceBackToHome;
+        document.getElementById("rank-back-btn").onclick = forceBackToHome;
+
+        function loadRanking() { try { return JSON.parse(localStorage.getItem(RANK_KEY)) || []; } catch { return []; } }
+        
+        function onGameOver() {
+            const r = loadRanking().sort((a,b)=>b.score-a.score);
+            document.getElementById('final-score').innerText = score;
+            if (r.length < 10 || score > (r[9]?.score || -1)) document.getElementById("new-record-area").classList.remove("hidden");
+        }
+
+        document.getElementById("save-score").onclick = () => {
+            const name = document.getElementById("player-name").value.toUpperCase() || "ANON";
+            let r = loadRanking();
+            r.push({ name, score, date: Date.now(), summary: gameSummary });
+            r = r.sort((a,b)=>b.score-a.score || a.date-b.date).slice(0,10);
+            localStorage.setItem(RANK_KEY, JSON.stringify(r));
+            confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 } });
+            setTimeout(() => { renderRanking(); showScreen("rank-screen"); }, 1000);
+        };
+
+        function renderRanking() {
+            const r = loadRanking().sort((a,b)=>b.score-a.score);
+            document.getElementById("rank-table").innerHTML = r.map((e, i) => `
+                <div class="rank-item">
+                    <span style="color:#4ecca3; font-weight:bold;">${i+1}</span>
+                    <span style="font-weight:bold;">${e.name}</span>
+                    <span class="rank-info-pill">${e.summary || 'CLÁSICA'}</span>
+                    <strong style="color:#ffeb3b;">${e.score}</strong>
+                </div>`).join("");
+        }
+
+        document.getElementById("rank-btn").onclick = () => { renderRanking(); showScreen("rank-screen"); };
+    </script>
+</body>
+</html>
